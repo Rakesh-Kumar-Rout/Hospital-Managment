@@ -1,0 +1,109 @@
+{% extends 'dashboard.html' %}
+{% load static %}
+
+{% block title %}Patient Registration List{% endblock title %}
+
+{% block extra-css %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+{% endblock extra-css %}
+
+{% block main-content %}
+<h6 class="mb-3 text-uppercase text-primary fw-bold">Patient Registration List</h6>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body bg-light rounded">
+        <div class="table-responsive">
+            <table id="patientTable" class="table table-hover table-bordered align-middle" style="width:100%">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Registration Number</th>
+                        <th>Patient Details</th>
+                        <th>Contact</th>
+                        <th>Diagnosis & Complaint</th>
+                        <th>Address</th>
+                        <th>Price</th>
+                        <th>Payment</th>
+                        <th>Registration Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-bold text-dark">{{ patient.registration_number }}</td>
+                        <td>
+                            <strong>Name:</strong> {{ patient.patient_name }}<br>
+                            <strong>Age:</strong> {{ patient.patient_age }}<br>
+                            <strong>Sex:</strong> {{ patient.patient_sex }}
+                        </td>
+                        <td>{{ patient.contact_no }}</td>
+                        <td>
+                            <strong>Diagnosis:</strong> {{ patient.diagnosis }}<br>
+                            <strong>Complaint:</strong> {{ patient.chief_complaint }}
+                        </td>
+                       <td>
+    {% if patient.at %}<strong>At:</strong> {{ patient.at }}<br>{% endif %}
+    {% if patient.po %}<strong>Po:</strong> {{ patient.po }}<br>{% endif %}
+    {% if patient.ps %}<strong>P.S:</strong> {{ patient.ps }}<br>{% endif %}
+    {% if patient.dist %}<strong>Dist:</strong> {{ patient.dist }}<br>{% endif %}
+    {% if patient.pin %}<strong>Pin:</strong> {{ patient.pin }}{% endif %}
+</td>
+
+                        <td>
+                            <span class="badge bg-success">₹ {{ patient.price }}</span>
+                        </td>
+                        <td>
+    <form method="POST" action="{% url 'update_payment' patient.id %}">
+        {% csrf_token %}
+        <select name="mode_of_payment" class="form-select form-select-sm"
+                style="min-width: 160px;" onchange="this.form.submit()">
+            <option value="Cash" {% if patient.mode_of_payment == "Cash" %}selected{% endif %}>Cash</option>
+            <option value="Bank" {% if patient.mode_of_payment == "Bank" %}selected{% endif %}>Bank</option>
+        </select>
+    </form>
+</td>
+
+                        <td>{{ patient.registration_date|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'patient_evaluation_form' patient.id %}" class="btn btn-sm btn-outline-primary">View Slip</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">No patients found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock main-content %}
+
+{% block extra-js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#patientTable').DataTable({
+            responsive: true,
+            dom: 'Bfrtip',
+            buttons: ['copy', 'excel', 'pdf', 'print'],
+            pageLength: 10,
+        });
+    });
+</script>
+{% endblock extra-js %}

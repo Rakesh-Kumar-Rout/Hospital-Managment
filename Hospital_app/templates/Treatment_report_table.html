@@ -1,0 +1,121 @@
+{% extends 'dashboard.html' %}
+{% load static %}
+
+{% block title %}Patient Reports{% endblock title %}
+
+{% block extra-css %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+<style>
+  .dataTables_wrapper .dt-buttons {
+    margin-bottom: 1rem;
+  }
+  .table thead th {
+    background-color: #f8f9fa;
+  }
+  .badge-payment {
+    font-size: 0.75rem;
+    padding: 5px 8px;
+  }
+</style>
+{% endblock extra-css %}
+
+{% block main-content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">🗂️ Patient Reports</h5>
+</div>
+<hr>
+
+{% if reports %}
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table id="reportTable" class="table table-striped table-hover table-bordered nowrap" style="width:100%">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Reg. No</th>
+            <th>Patient</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Token</th>
+            <th>Serial</th>
+            <th>Treatments</th>
+            <th>Total (₹)</th>
+            <th>Payment</th>
+            <th>Txn ID</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in reports %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ report.patient.registration_number }}</td>
+            <td>{{ report.patient.patient_name }}</td>
+            <td>{{ report.patient.patient_age }}</td>
+            <td>{{ report.patient.patient_sex }}</td>
+            <td>{{ report.token_number }}</td>
+            <td>{{ report.serial_number }}</td>
+            <td>{{ report.no_of_treatments }}</td>
+            <td><strong>₹{{ report.total }}</strong></td>
+            <td>
+    <form method="POST" action="{% url 'update_report_payment' report.id %}">
+        {% csrf_token %}
+        <select name="mode_of_payment" class="form-select form-select-sm"
+                style="min-width: 160px;" onchange="this.form.submit()">
+            <option value="Cash" {% if report.mode_of_payment == "Cash" %}selected{% endif %}>Cash</option>
+            <option value="Bank" {% if report.mode_of_payment == "Bank" %}selected{% endif %}>Bank</option>
+        </select>
+    </form>
+</td>
+
+            <td>{{ report.transaction_id|default:"—" }}</td>
+            <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              <a href="{% url 'patient_report_slip' report.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-file-earmark-text"></i> View
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No reports found.</p>
+{% endif %}
+{% endblock main-content %}
+
+{% block extra-js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    $('#reportTable').DataTable({
+      responsive: true,
+      dom: '<"d-flex justify-content-between align-items-center mb-2"Bf>rt<"d-flex justify-content-between align-items-center mt-2"lip>',
+      buttons: [
+        { extend: 'copy', className: 'btn btn-sm btn-outline-dark' },
+        { extend: 'excel', className: 'btn btn-sm btn-outline-success' },
+        { extend: 'pdf', className: 'btn btn-sm btn-outline-danger' },
+        { extend: 'print', className: 'btn btn-sm btn-outline-primary' }
+      ],
+      pageLength: 10,
+    });
+  });
+</script>
+{% endblock extra-js %}

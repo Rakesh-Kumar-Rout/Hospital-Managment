@@ -1,0 +1,157 @@
+{% extends 'dashboard.html' %}
+{% load static %}
+{% block title %}Employee List{% endblock title %}
+
+{% block main-content %} 
+    <style>
+        table {
+            width: 100%;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .profile-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+        .status-icon {
+            cursor: pointer;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+    </style>
+
+    <h6 class="mb-0 text-uppercase">Employee List</h6>
+    <hr/>
+    {% for message in messages %}
+        <div class="message" style="padding: 10px; margin: 10px 0; border-radius: 5px; color: #fff;
+            {% if message.tags == 'success' %}
+                background-color: #28a745;
+            {% elif message.tags == 'error' %}
+                background-color: #dc3545;
+            {% endif %}
+        ">
+            {{ message }}
+        </div>
+    {% endfor %}
+    
+    <script>
+        function hideMessages() {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach((message) => {
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 2000);
+            });
+        }
+        window.onload = hideMessages;
+    </script>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="GET">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label for="start_date">Start Date</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control" value="{{ request.GET.start_date }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="end_date">End Date</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control" value="{{ request.GET.end_date }}">
+                    </div>
+                    <div class="col-md-3 align-self-end">
+                        <button type="submit" class="btn btn-info">Filter</button>
+                    </div>
+                </div>
+            </form>
+            <div class="table-responsive mt-4">
+                <table id="example" class="table table-striped table-bordered" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th style="display:none;">Sl. No</th>
+                            <th>Employee Id</th>
+                            <th>Employee</th>
+                            <th>Information</th>
+                            <th>Contact</th>
+                            <th>Bank</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                            <tr>
+                                <td style="display:none;">{{ forloop.counter }}</td>
+                                <td>{{ employee.employee_id }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% if employee.profile_image %}
+                                                <img src="{{ employee.profile_image.url }}" alt="{{ employee.user.username }}" class="profile-img rounded-circle">
+                                            {% else %}
+                                                
+                                                      <img src="{% static 'images/istockphoto-1337144146-612x612.jpg' %}" class="profile-img rounded-circle" alt="logo icon" style="background-color: #f0f0f0; display: flex; justify-content: center; align-items: center;"/>
+
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <p class="mb-0"><strong>Name:</strong> {{ employee.name }}</p>
+                                            <p class="mb-0"><strong>Username:</strong> {{ employee.user.username }}</p>
+                                            <p class="mb-0"><strong>Gender:</strong> {{ employee.gender }}</p>
+                                            <p class="mb-0"><strong>Types:</strong> {{ employee.type|capfirst }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>DOB:</strong> {{ employee.dob }}<br>
+                                    <strong>DOJ:</strong> {{ employee.date_of_joining }}<br>
+                                    <strong>Designation:</strong> {{ employee.designation.name }}
+                                </td>
+                                <td>
+                                    <strong>Mobile No:</strong> {{ employee.phone }}<br>
+                                    <strong>Email:</strong> {{ employee.user.email }}
+                                </td>
+                                <td>
+                                    <strong>Bank Name:</strong> {{ employee.bank_name }}<br>
+                                    <strong>Account Number:</strong> {{ employee.account_number }}<br>
+                                    <strong>PAN Number:</strong> {{ employee.pan_number }}
+                                </td>
+                                <td class="text-{{ employee.status|yesno:'success,danger' }}">
+                                    <span class="text-{{ employee.status|yesno:'success,danger' }}">
+                                        <i class="fas fa-{{ employee.status|yesno:'check-circle,times-circle' }}"></i>
+                                    </span>
+                                    {{ employee.get_status_display }}
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-around">
+                                        <form action="{% url 'delete_employee' employee.id %}" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                        {% if employee.status %}
+                                            <a class="btn btn-sm btn-danger" href="{% url 'update_status_false' employee.id %}" title="Deactivate account">
+                                                Deactivate
+                                            </a>
+                                        {% else %}
+                                            <a class="btn btn-sm btn-success" href="{% url 'update_status_true' employee.id %}" title="Activate account">
+                                               Activate
+                                            </a>
+                                        {% endif %}
+                                        <a href="{% url 'edit_employee' employee.id %}" class="btn btn-sm btn-warning">Edit</a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

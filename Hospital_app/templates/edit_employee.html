@@ -1,0 +1,126 @@
+{% extends 'dashboard.html' %}
+{% load static %}
+
+{% block title %}Edit Employee{% endblock title %}
+
+{% block main-content %}
+<div class="container mt-2">
+    <h6 class="mb-0 text-uppercase">Edit Employee</h6>
+    <hr/>
+
+    {% for message in messages %}
+    <div class="message" style="padding: 10px; margin: 10px 0; border-radius: 5px; color: #fff;
+        {% if message.tags == 'success' %}
+            background-color: #28a745;
+        {% elif message.tags == 'error' %}
+            background-color: #dc3545;
+        {% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3 row">
+            <div class="col-sm-4">
+                <label for="name" class="form-label">Name:</label>
+                <input type="text" id="name" name="name" value="{{ employee.name }}" class="form-control" required>
+            </div>
+            <div class="col-sm-4">
+                <label for="phone" class="form-label">Phone:</label>
+                <input type="text" id="phone" name="phone" value="{{ employee.phone }}" class="form-control" required>
+            </div>
+            <div class="col-sm-4">
+                <label for="email" class="form-label">Email:</label>
+                <input type="email" id="email" name="email" value="{{ employee.email }}" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <div class="col-sm-4">
+                <label for="gender" class="form-label">Gender:</label>
+                <select id="gender" name="gender" class="form-select" required>
+                    <option value="male" {% if employee.gender == 'male' %}selected{% endif %}>Male</option>
+                    <option value="female" {% if employee.gender == 'female' %}selected{% endif %}>Female</option>
+                    <option value="other" {% if employee.gender == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <label for="dob" class="form-label">Date of Birth:</label>
+                <input type="date" id="dob" name="dob" value="{{ employee.dob|date:'Y-m-d' }}" class="form-control" required>
+            </div>
+            <div class="col-sm-4">
+                <label for="date_of_joining" class="form-label">Date of Joining:</label>
+                <input type="date" id="date_of_joining" name="date_of_joining" value="{{ employee.date_of_joining|date:'Y-m-d' }}" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <div class="col-sm-4">
+                <label for="designation" class="form-label">Designation:</label>
+                <select id="designation" name="designation" class="form-select" required>
+                    {% for designation in designations %}
+                        <option value="{{ designation.id }}" {% if designation.id == employee.designation.id %}selected{% endif %}>{{ designation.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <label for="type" class="form-label">Type:</label>
+                <select id="type" name="type" class="form-select" required>
+                    <option value="user" {% if employee.type == 'user' %}selected{% endif %}>User</option>
+                    <option value="employee" {% if employee.type == 'employee' %}selected{% endif %}>Employee</option>
+                </select>
+            </div>
+            <div class="col-sm-4">
+                <label for="profile_image" class="form-label">Profile Image:</label>
+                <input type="file" id="profile_image" name="profile_image" class="form-control">
+                {% if employee.profile_image %}
+                    <img src="{{ employee.profile_image.url }}" alt="Profile Image" height="50" class="mt-2">
+                {% endif %}
+            </div>
+        </div>
+
+        {% if employee.type == 'user' %}
+        <div class="mb-3 row">
+            <div class="col-sm-4">
+                <label for="username" class="form-label">Username:</label>
+                <input type="text" id="username" name="username" value="{{ employee.username }}" class="form-control">
+            </div>
+            <div class="col-sm-4">
+                <label for="password" class="form-label">New Password:</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Leave blank to keep existing">
+            </div>
+            <div class="col-sm-4">
+                <label for="confirm_password" class="form-label">Confirm Password:</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+            <label for="address" class="form-label">Address:</label>
+            <textarea id="address" name="address" class="form-control" rows="2">{{ employee.address }}</textarea>
+        </div>
+
+        <h6 class="text-uppercase">Bank Details</h6>
+        <hr/>
+        <div class="row mb-3">
+            <div class="col-sm-4">
+                <label for="bank_name" class="form-label">Bank Name:</label>
+                <input type="text" id="bank_name" name="bank_name" value="{{ employee.bank_name }}" class="form-control" required>
+            </div>
+            <div class="col-sm-4">
+                <label for="account_number" class="form-label">Account Number:</label>
+                <input type="text" id="account_number" name="account_number" value="{{ employee.account_number }}" class="form-control" required>
+            </div>
+            <div class="col-sm-4">
+                <label for="pan_number" class="form-label">PAN Number:</label>
+                <input type="text" id="pan_number" name="pan_number" value="{{ employee.pan_number }}" class="form-control" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+    </form>
+</div>
+{% endblock %}
