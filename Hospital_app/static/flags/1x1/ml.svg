@@ -1,7 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" height="512" width="512" id="flag-icon-css-ml">
-  <g fill-rule="evenodd">
-    <path fill="red" d="M340.6 0h171.393v511.984H340.6z"/>
-    <path fill="#009a00" d="M0 0h170.3v511.984H0z"/>
-    <path fill="#ff0" d="M170.3 0h171.16v511.984H170.3z"/>
-  </g>
-</svg>
+version https://git-lfs.github.com/spec/v1
+oid sha256:1868a0c33aa25cd2d274b82ce7b5b3b729ca8d5902a899e1dfab4eab3003c968
+size 306

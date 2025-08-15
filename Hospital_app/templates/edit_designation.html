@@ -1,29 +1,3 @@
-<!-- edit_designation.html -->
-
-{% extends 'dashboard.html' %}
-{% load static %}
-
-{% block title %}Edit Designation{% endblock title %}
-
-{% block main-content %}
-
-<div class="container mt-4">
-    <div class="card shadow">
-        <div class="card-body">
-           
-            <h2>Edit Designation</h2>
-            <form method="post">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label for="designation_name">Designation Name:</label>
-                    <input type="text" class="form-control" id="designation_name" name="designation_name" value="{{ designation.name }}" required>
-                </div>
-                <button type="submit" class="btn btn-primary mt-2">Save Changes</button>
-                <a href="{% url 'designation-list' %}" class="btn btn-secondary mt-2">Cancel</a>
-            </form>
-        </div>
-    </div>
-    
-</div>
-
-{% endblock %}
+version https://git-lfs.github.com/spec/v1
+oid sha256:de208be6609328cd3687e943b152e97f876922d7a7bc696635a6b47c93e61071
+size 946

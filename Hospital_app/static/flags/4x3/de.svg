@@ -1,5 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" height="480" width="640" id="flag-icon-css-de">
-  <path fill="#ffce00" d="M0 320h640v160.002H0z"/>
-  <path d="M0 0h640v160H0z"/>
-  <path fill="#d00" d="M0 160h640v160H0z"/>
-</svg>
+version https://git-lfs.github.com/spec/v1
+oid sha256:0b1b5e16720430de6fe7ee018235bf068f054ff1cbd28c61065ddcbb42dcfa83
+size 225

@@ -1,16 +1,3 @@
-"""
-WSGI config for hospital_p project.
-
-It exposes the WSGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/
-"""
-
-import os
-
-from django.core.wsgi import get_wsgi_application
-
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "hospital_p.settings")
-
-application = get_wsgi_application()
+version https://git-lfs.github.com/spec/v1
+oid sha256:c08f81ce8c297d4ef13b3ba8a6cbff12e43e2c4b18ea4b5a9fab49b310f7fece
+size 413
